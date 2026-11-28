@@ -2455,4 +2455,4 @@ img.con-foto { object-fit: cover; padding: 0; }
   .pestanas-catalogo { min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .pestanas-catalogo::-webkit-scrollbar { display: none; }
 }
-@media (max-width: 1400px) { .sede-catalogo { display: none; } }
+@media (max-width: 1700px) { .sede-catalogo { display: none; } }

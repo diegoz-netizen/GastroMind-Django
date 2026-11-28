@@ -18,9 +18,9 @@ const MENU = [
   { id: 'carta', etiqueta: 'Carta', icono: 'book', Pantalla: Carta, foto: 'lomo_saltado', frase: 'Los platillos que se venden y su precio' },
   { id: 'categorias', etiqueta: 'Categorías', icono: 'tag', Pantalla: Categorias, foto: 'papa_huancaina', frase: 'Cómo se agrupa la carta' },
   { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas, foto: 'arroz_con_pollo', frase: 'Qué lleva cada platillo y cuánto cuesta prepararlo' },
-  { id: 'compras', etiqueta: 'Proveedores y compras', icono: 'truck', Pantalla: ProveedoresCompras, foto: 'pollo_plancha', frase: 'Qué comprar esta semana, a quién y a qué precio' },
+  { id: 'compras', etiqueta: 'Proveedores y compras', corta: 'Proveedores', icono: 'truck', Pantalla: ProveedoresCompras, foto: 'pollo_plancha', frase: 'Qué comprar esta semana, a quién y a qué precio' },
   { id: 'reportes', etiqueta: 'Reportes', icono: 'chart', Pantalla: Reportes, foto: 'tallarines_verdes', frase: 'Ventas, costos, mermas y teórico contra real' },
-  { id: 'menu', etiqueta: 'Ingeniería de menú', icono: 'star', Pantalla: IngenieriaMenu, foto: 'ceviche', frase: 'Qué platillos convienen: popularidad × margen de cada uno' },
+  { id: 'menu', etiqueta: 'Ingeniería de menú', corta: 'Menú', icono: 'star', Pantalla: IngenieriaMenu, foto: 'ceviche', frase: 'Qué platillos convienen: popularidad × margen de cada uno' },
   { id: 'laboratorio', etiqueta: 'Laboratorio', icono: 'users', Pantalla: Laboratorio, foto: 'salon', frase: 'Pantallas de los laboratorios del curso: tomar pedido, personal y práctica' },
 ]
 
@@ -75,7 +75,7 @@ function App() {
               <button type="button" key={m.id} className={pagina === m.id ? 'activa' : ''}
                 onClick={() => { setPagina(m.id); setMovil(false) }}>
                 <Icon name={m.icono} size={16} />
-                <span>{m.etiqueta}</span>
+                <span title={m.etiqueta}>{m.corta ?? m.etiqueta}</span>
               </button>
             ))}
           </nav>
