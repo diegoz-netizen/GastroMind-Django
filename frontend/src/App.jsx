@@ -5,6 +5,7 @@ import Categorias from './components/semana12/Categorias'
 import PanelInsumos from './components/semana11/PanelInsumos'
 import Login from './components/semana12/Login'
 import Recetas from './components/semana12/Recetas'
+import IngenieriaMenu from './components/catalogo/IngenieriaMenu'
 import Laboratorio from './components/catalogo/Laboratorio'
 import ProveedoresCompras from './components/catalogo/ProveedoresCompras'
 import Reportes from './components/catalogo/Reportes'
@@ -19,6 +20,7 @@ const MENU = [
   { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas, foto: 'arroz_con_pollo', frase: 'Qué lleva cada platillo y cuánto cuesta prepararlo' },
   { id: 'compras', etiqueta: 'Proveedores y compras', icono: 'truck', Pantalla: ProveedoresCompras, foto: 'pollo_plancha', frase: 'Qué comprar esta semana, a quién y a qué precio' },
   { id: 'reportes', etiqueta: 'Reportes', icono: 'chart', Pantalla: Reportes, foto: 'tallarines_verdes', frase: 'Ventas, costos, mermas y teórico contra real' },
+  { id: 'menu', etiqueta: 'Ingeniería de menú', icono: 'star', Pantalla: IngenieriaMenu, foto: 'ceviche', frase: 'Qué platillos convienen: popularidad × margen de cada uno' },
   { id: 'laboratorio', etiqueta: 'Laboratorio', icono: 'users', Pantalla: Laboratorio, foto: 'salon', frase: 'Pantallas de los laboratorios del curso: tomar pedido, personal y práctica' },
 ]
 

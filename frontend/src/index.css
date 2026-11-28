@@ -2387,3 +2387,72 @@ img.con-foto { object-fit: cover; padding: 0; }
 .pestanas-catalogo button { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
 @media (max-width: 1500px) { .sede-catalogo { display: none; } .marca-catalogo span { display: none; } }
 @media (max-width: 1280px) { .pestanas-catalogo button svg { display: none; } }
+
+/* Ingeniería de menú (rediseño v2): matriz popularidad × margen con las fotos de los platillos */
+.catalogo-v2 .menu-dos { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .catalogo-v2 .menu-dos { grid-template-columns: 1fr; } }
+.matriz-menu { display: grid; grid-template-columns: 22px 1fr; grid-template-rows: 1fr auto; gap: 6px; }
+.matriz-menu .eje-y { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; color: var(--tinta-3); text-align: center; }
+.matriz-menu .eje-x { grid-column: 2; font-size: 12px; color: var(--tinta-3); text-align: right; }
+.matriz-area { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--borde); }
+.matriz-area .cuadrante { position: absolute; padding: 10px 12px; }
+.matriz-area .cuadrante b { font-size: 12.5px; font-weight: 700; opacity: .8; }
+.cuadrante.estrella { background: #e6f1ec; color: #1d5b47; }
+.cuadrante.caballo { background: #fbf1de; color: #8a5a10; display: flex; align-items: flex-end; justify-content: flex-end; }
+.cuadrante.rompecabezas { background: #eaf0fb; color: #3b63b5; }
+.cuadrante.perro { background: #fbeae8; color: #b42318; display: flex; align-items: flex-end; }
+.cuadrante.estrella { text-align: right; }
+.matriz-area .umbral { position: absolute; background: none; border: 0 dashed #4f5a54; z-index: 1; }
+.matriz-area .umbral.vertical { top: 0; bottom: 0; border-left-width: 1.5px; }
+.matriz-area .umbral.horizontal { left: 0; right: 0; border-top-width: 1.5px; }
+.punto-menu { position: absolute; z-index: 2; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.punto-menu img, .punto-menu .inicial { border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(16, 24, 20, .22); transition: transform .15s; }
+.punto-menu.estrella img, .punto-menu.estrella .inicial { border-color: #1d5b47; }
+.punto-menu.caballo img, .punto-menu.caballo .inicial { border-color: #c98a1e; }
+.punto-menu.rompecabezas img, .punto-menu.rompecabezas .inicial { border-color: #3b63b5; }
+.punto-menu.perro img, .punto-menu.perro .inicial { border-color: #b42318; }
+.punto-menu:hover img, .punto-menu.elegido img, .punto-menu:hover .inicial, .punto-menu.elegido .inicial { transform: scale(1.18); }
+.punto-menu.elegido { z-index: 3; }
+.punto-menu .nombre-punto { display: none; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #fff; background: #18201c; padding: 5px 9px; border-radius: 9px; white-space: nowrap; flex-direction: column; align-items: center; box-shadow: 0 6px 16px rgba(16, 24, 20, .25); }
+.punto-menu .nombre-punto small { font-weight: 500; font-size: 11px; color: #c9d4ce; font-family: var(--mono); }
+.punto-menu:hover .nombre-punto { display: flex; }
+.punto-menu.elegido img, .punto-menu.elegido .inicial { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #18201c; }
+.punto-menu:hover { z-index: 4; }
+.etiqueta-umbral { position: absolute; z-index: 1; font-size: 11px; font-family: var(--mono); color: #4f5a54; background: rgba(255, 255, 255, .85); padding: 1px 6px; border-radius: 6px; }
+.etiqueta-umbral.vertical { top: 6px; transform: translateX(-50%); }
+.etiqueta-umbral.horizontal { right: 8px; transform: translateY(-50%); }
+.ficha-menu { position: sticky; top: 90px; align-items: flex-start; border-top: 5px solid var(--verde); }
+.ficha-menu.caballo { border-top-color: var(--ambar); }
+.ficha-menu.rompecabezas { border-top-color: #3b63b5; }
+.ficha-menu.perro { border-top-color: var(--rojo); }
+.ficha-menu .ficha-foto img, .ficha-menu .ficha-foto .inicial { border-radius: 18px; object-fit: cover; }
+.ficha-menu h2 { margin: 0; }
+.ficha-datos { width: 100%; margin: 4px 0; display: flex; flex-direction: column; gap: 6px; }
+.ficha-datos div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; border-bottom: 1px dashed var(--borde); padding-bottom: 5px; }
+.ficha-datos dt { color: var(--tinta-2); }
+.ficha-datos dd { margin: 0; font-weight: 600; }
+.recomendacion { background: var(--fondo); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; margin: 0; }
+.chip.clase-estrella { background: #e6f1ec; color: #1d5b47; }
+.chip.clase-caballo { background: #fbf1de; color: #8a5a10; }
+.chip.clase-rompecabezas { background: #eaf0fb; color: #3b63b5; }
+.chip.clase-perro { background: #fbeae8; color: #b42318; }
+.grupos-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.grupo-menu h2 small { color: var(--tinta-3); font-weight: 500; margin-left: 4px; }
+.grupo-menu { border-top: 5px solid var(--verde); }
+.grupo-menu.caballo { border-top-color: var(--ambar); }
+.grupo-menu.rompecabezas { border-top-color: #3b63b5; }
+.grupo-menu.perro { border-top-color: var(--rojo); }
+.grupo-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.grupo-menu li button { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px; border-radius: 10px; cursor: pointer; text-align: left; }
+.grupo-menu li button:hover { background: var(--fondo); }
+.grupo-menu li img, .grupo-menu li .inicial { border-radius: 10px; object-fit: cover; flex: none; }
+.grupo-menu li span { display: flex; flex-direction: column; }
+.grupo-menu li small { color: var(--tinta-3); font-size: 12px; }
+.sin-costo { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Con la pestaña de Ingeniería de menú: las pestañas se desplazan dentro de la barra en vez de desbordar la página */
+@media (min-width: 901px) {
+  .pestanas-catalogo { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .pestanas-catalogo::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 1400px) { .sede-catalogo { display: none; } }
