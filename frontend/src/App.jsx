@@ -4,23 +4,26 @@ import Carta from './components/semana12/Carta'
 import Categorias from './components/semana12/Categorias'
 import PanelInsumos from './components/semana11/PanelInsumos'
 import Login from './components/semana12/Login'
-import Pedidos from './components/semana12/Pedidos'
-import Personal from './components/semana12/Personal'
 import Recetas from './components/semana12/Recetas'
-import ListaPractica from './practica/ListaPractica'
+import Laboratorio from './components/catalogo/Laboratorio'
+import ProveedoresCompras from './components/catalogo/ProveedoresCompras'
+import Reportes from './components/catalogo/Reportes'
 import { Icon } from './ui'
 
 // Panel de administración de GastroMind. App elige la pantalla; cada pantalla pide sus datos a la API.
 // Rediseño v2: cada sección tiene su foto y su frase en la franja de arriba
 const MENU = [
-  { id: 'insumos', etiqueta: 'Insumos', icono: 'box', Pantalla: PanelInsumos, foto: 'cocina', frase: 'Lo que hay en el almacén y cuánto cuesta' },
+  { id: 'insumos', etiqueta: 'Insumos', icono: 'box', Pantalla: PanelInsumos, foto: 'cocina', frase: 'Alta de insumos, su costo, su mínimo y cómo se controlan' },
   { id: 'carta', etiqueta: 'Carta', icono: 'book', Pantalla: Carta, foto: 'lomo_saltado', frase: 'Los platillos que se venden y su precio' },
   { id: 'categorias', etiqueta: 'Categorías', icono: 'tag', Pantalla: Categorias, foto: 'papa_huancaina', frase: 'Cómo se agrupa la carta' },
   { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas, foto: 'arroz_con_pollo', frase: 'Qué lleva cada platillo y cuánto cuesta prepararlo' },
-  { id: 'pedidos', etiqueta: 'Tomar pedido', icono: 'order', Pantalla: Pedidos, foto: 'salon', frase: 'La carta como la ve el mozo' },
-  { id: 'personal', etiqueta: 'Personal', icono: 'users', Pantalla: Personal, foto: 'salon', frase: 'El equipo de la sede' },
-  { id: 'practica', etiqueta: 'Práctica Lab 12', icono: 'tag', Pantalla: ListaPractica, foto: 'ceviche', frase: 'Ejercicio del laboratorio 12' },
+  { id: 'compras', etiqueta: 'Proveedores y compras', icono: 'truck', Pantalla: ProveedoresCompras, foto: 'pollo_plancha', frase: 'Qué comprar esta semana, a quién y a qué precio' },
+  { id: 'reportes', etiqueta: 'Reportes', icono: 'chart', Pantalla: Reportes, foto: 'tallarines_verdes', frase: 'Ventas, costos, mermas y teórico contra real' },
+  { id: 'laboratorio', etiqueta: 'Laboratorio', icono: 'users', Pantalla: Laboratorio, foto: 'salon', frase: 'Pantallas de los laboratorios del curso: tomar pedido, personal y práctica' },
 ]
+
+// La web de Operación (Spring): mesas, pedidos de hoy, compras recibidas, mermas y personal
+const OPERACION_URL = import.meta.env.VITE_OPERACION_URL ?? 'http://localhost:5173'
 
 const iniciales = (nombre) => nombre.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
 const ROL = { ADMINISTRADOR: 'Administrador', MOZO: 'Mozo', COCINERO: 'Cocinero', ALMACENERO: 'Almacenero' }
@@ -75,6 +78,7 @@ function App() {
             ))}
           </nav>
           <div className="usuario-catalogo">
+            <a className="ir-operacion" href={OPERACION_URL} target="_blank" rel="noreferrer"><Icon name="arrow" size={14} />Ir a Operación</a>
             <span className="sede-catalogo"><Icon name="store" size={14} />Sede Central</span>
             <span className="avatar-catalogo" title={`${usuario.nombre} · ${ROL[usuario.rol] ?? usuario.rol}`}>{iniciales(usuario.nombre)}</span>
             <button type="button" className="icon-btn claro" aria-label="Cerrar sesión" onClick={sesion.cerrar}><Icon name="logout" /></button>
