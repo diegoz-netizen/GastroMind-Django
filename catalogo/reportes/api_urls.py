@@ -2,6 +2,7 @@ from django.urls import path
 
 from .consumo import ConsumoTeoricoRealView
 from .exportar import ExportarView
+from .menu import IngenieriaMenuView
 from .merma import MermaView
 from .panel import PanelView
 from .proveedores import CompararProveedoresView
@@ -15,4 +16,5 @@ urlpatterns = [
     path('proveedores/', CompararProveedoresView.as_view(), name='reporte-proveedores'),  # HU-22
     path('sugerencia/', SugerenciaCompraView.as_view(), name='reporte-sugerencia'),  # HU-21
     path('exportar/', ExportarView.as_view(), name='reporte-exportar'),  # HU-24
+    path('menu/', IngenieriaMenuView.as_view(), name='reporte-menu'),  # Ingeniería de menú
 ]

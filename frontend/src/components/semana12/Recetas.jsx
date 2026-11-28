@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from './api'
 import { useCargar } from './hooks'
 import { Button, Cargando, Empty, ErrorCarga, Miniatura, PageTitle, Search } from '../../ui'
+import EditorReceta from '../catalogo/EditorReceta'
 
 const dinero = (n) => `S/ ${Number(n).toFixed(2)}`
 const cantidad = (n) => Number(n).toLocaleString('es-PE', { maximumFractionDigits: 3 })
@@ -11,6 +12,8 @@ const LIMITE_COSTO = 35
 function Recetas() {
   const { datos: productos, cargando, error, recargar } = useCargar(async () => (await api.get('/productos/')).data)
   const [busqueda, setBusqueda] = useState('')
+  // Rediseño v2: el editor de recetas vive en el Catálogo
+  const [editando, setEditando] = useState(null)
 
   if (cargando && !productos) return <Cargando texto="Cargando recetas…" />
   if (error || !productos) return <ErrorCarga onReintentar={recargar} />
@@ -64,6 +67,7 @@ function Recetas() {
                   )}
                 </div>
                 <footer>
+                  <Button variant="secondary" icon="recipe" onClick={() => setEditando(p)}>{p.detalles_receta.length ? 'Editar receta' : 'Armar receta'}</Button>
                   <div className="cost-summary">
                     <p>
                       <span>Precio de venta</span>
@@ -93,6 +97,7 @@ function Recetas() {
       ) : (
         <div className="content-card"><Empty text="No hay recetas para mostrar." /></div>
       )}
+      {editando && <EditorReceta platillo={editando} onCerrar={() => setEditando(null)} onGuardado={() => { setEditando(null); recargar() }} />}
     </>
   )
 }

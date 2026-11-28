@@ -26,7 +26,7 @@ function Login() {
   return (
     <main className="login-page">
       <div className="login-brand">
-        <span className="brand-mark large">G<i /></span>
+        <img className="brand-logo large" src="/logo.svg" alt="" />
         <div>
           <strong>GastroMind</strong>
           <span>Administración</span>

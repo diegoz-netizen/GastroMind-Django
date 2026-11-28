@@ -26,6 +26,9 @@ const trazos = {
   mail: (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
   lock: (<><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
   arrow: <path d="M5 12h14M14 7l5 5-5 5" />,
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  truck: (<><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.8" /><circle cx="17" cy="18" r="1.8" /></>),
   minus: <path d="M5 12h14" />,
   camera: (<><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.5" /></>),
 }
@@ -183,7 +186,28 @@ export function Toast({ titulo, texto, onCerrar }) {
 }
 
 // Recuadro del platillo o insumo: su ícono o la inicial del nombre
+// Rediseño v2: fotos de los platillos de la carta de demo (mismas que la web y la app)
+const FOTOS = [
+  ['lomo saltado', 'lomo_saltado'],
+  ['ceviche', 'ceviche'],
+  ['arroz con pollo', 'arroz_con_pollo'],
+  ['papa a la huanca', 'papa_huancaina'],
+  ['ají de gallina', 'aji_de_gallina'],
+  ['causa lime', 'causa_limena'],
+  ['tallarines verdes', 'tallarines_verdes'],
+  ['pollo a la plancha', 'pollo_plancha'],
+  ['chaufa', 'chaufa_pollo'],
+]
+
+export function fotoDe(nombre) {
+  const clave = (nombre ?? '').toLowerCase()
+  const foto = FOTOS.find(([inicio]) => clave.startsWith(inicio))
+  return foto ? `/img/${foto[1]}.jpg` : null
+}
+
 export function Miniatura({ nombre, icono, clase }) {
+  const foto = !icono && fotoDe(nombre)
+  if (foto) return <img className={`${clase} con-foto`} src={foto} alt="" />
   return (
     <span className={clase}>
       {icono ?? nombre.slice(0, 1)}

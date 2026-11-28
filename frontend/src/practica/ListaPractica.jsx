@@ -46,7 +46,7 @@ function ListaPractica() {
         if (!controlador.signal.aborted) setCargando(false)
       }
     }
-    cargar()
+    void cargar()
     // Limpieza: si el texto cambia antes de que llegue la respuesta, se cancela la petición anterior
     return () => controlador.abort()
   }, [buscar])

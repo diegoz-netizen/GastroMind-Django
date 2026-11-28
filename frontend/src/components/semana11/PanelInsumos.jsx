@@ -79,7 +79,7 @@ function PanelInsumos() {
           ) : filtrados.datos === null ? (
             <Cargando texto="Buscando insumos…" />
           ) : (
-            <ListaInsumos insumos={visibles} total={insumos.length} />
+            <ListaInsumos insumos={visibles} total={insumos.length} onCambio={() => { todos.recargar(); filtrados.recargar() }} />
           )}
         </section>
         {puedeEscribir ? (

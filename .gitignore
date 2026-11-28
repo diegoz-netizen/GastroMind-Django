@@ -26,3 +26,8 @@ staticfiles/
 .idea/
 .vscode/
 *.iml
+
+# Análisis estático (SonarQube) y cobertura
+coverage.xml
+.coverage
+.scannerwork/
