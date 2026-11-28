@@ -22,7 +22,7 @@ export function useCargar(funcion, dependencias = []) {
       }
       if (vigente) setCargando(false)
     }
-    cargar()
+    void cargar()
     return () => {
       vigente = false
     }

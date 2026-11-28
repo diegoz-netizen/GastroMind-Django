@@ -42,7 +42,7 @@ function ProveedoresCompras() {
   const aComprar = (fila) => ajustes[fila.id] ?? fila.comprar;
 
   const copiarLista = async () => {
-    const lineas = sugerencia.filas.filter((f) => Number(aComprar(f)) > 0)
+    const lineas = (sugerencia?.filas ?? []).filter((f) => Number(aComprar(f)) > 0)
       .map((f) => `${f.insumo}: ${aComprar(f)} ${unidadDe(f.unidad)}${f.proveedor ? ` · ${f.proveedor.proveedor}` : ''}`);
     try {
       await navigator.clipboard.writeText(lineas.join('\n'));

@@ -107,7 +107,7 @@ function Categorias() {
                       <Icon name="alert" />
                       <div>
                         <strong>No se puede eliminar “{c.nombre}”</strong>
-                        <p>{conflicto.mensaje}</p>
+                        <p>{conflicto?.mensaje}</p>
                       </div>
                       <button type="button" onClick={() => setConflicto(null)} aria-label="Cerrar"><Icon name="x" size={17} /></button>
                     </div>

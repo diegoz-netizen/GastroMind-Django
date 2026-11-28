@@ -46,7 +46,7 @@ function Reportes() {
     }
   }, [filtros]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { void cargar(); }, [cargar]);
 
   const cambiar = (e) => setFiltros((f) => ({ ...f, [e.target.name]: e.target.value }));
   const exportar = (tipo) => descargarExcel({
@@ -65,6 +65,8 @@ function Reportes() {
   const consumoOrdenado = [...filasConsumo].sort((x, y) => Math.abs(Number(y.porcentaje)) - Math.abs(Number(x.porcentaje)));
   const aRevisar = filasConsumo.filter((f) => f.resaltar).length;
   const porcentajeMerma = Number(merma?.total.porcentaje ?? 0);
+  const semanas = panel?.semanas ?? [];
+  const topeSemanas = Math.max(...semanas.map((x) => Number(x.ventas)), 1);
 
   return (
     <div className="pagina catalogo-v2">
@@ -109,15 +111,15 @@ function Reportes() {
         </section>
       )}
 
-      {panel?.semanas?.length > 0 && (
+      {semanas.length > 0 && (
         <section className="tarjeta">
           <div className="titulo-tarjeta">
             <h2>Ventas y costo por semana</h2>
             <div className="leyenda-barras"><span><i className="muestra real" />Ventas</span><span><i className="muestra ambar" />Costo</span></div>
           </div>
           <div className="barras-semanas">
-            {panel.semanas.map((s) => {
-              const tope = Math.max(...panel.semanas.map((x) => Number(x.ventas)), 1);
+            {semanas.map((s) => {
+              const tope = topeSemanas;
               return (
                 <div key={s.numero} className="semana">
                   <div className="columnas">
