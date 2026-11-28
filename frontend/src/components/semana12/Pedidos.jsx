@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api, { apiSpring } from './api'
 import { useCargar } from './hooks'
-import { Badge, Button, Cargando, Empty, ErrorCarga, Icon, PageTitle, Toast } from '../../ui'
+import { Badge, Button, Cargando, Empty, ErrorCarga, Icon, PageTitle, Toast, fotoDe } from '../../ui'
 import { mensajesDeError } from './errores'
 
 const dinero = (n) => `S/ ${Number(n).toFixed(2)}`
@@ -76,7 +76,8 @@ function Pedidos() {
                 const disponible = p.estado === 'ACTIVO'
                 return (
                   <article className={`catalog-card ${!disponible ? 'unavailable' : ''}`} key={p.id}>
-                    <div className={`catalog-visual food-${i % 4}`}>
+                    <div className={`catalog-visual food-${i % 4}${fotoDe(p.nombre) ? ' con-foto' : ''}`}
+                      style={fotoDe(p.nombre) ? { '--foto': `url(${fotoDe(p.nombre)})` } : undefined}>
                       <span>{p.categoria_nombre}</span>
                       {!disponible && <Badge tone="neutral">No disponible</Badge>}
                     </div>

@@ -11,14 +11,15 @@ import ListaPractica from './practica/ListaPractica'
 import { Icon } from './ui'
 
 // Panel de administración de GastroMind. App elige la pantalla; cada pantalla pide sus datos a la API.
+// Rediseño v2: cada sección tiene su foto y su frase en la franja de arriba
 const MENU = [
-  { id: 'insumos', etiqueta: 'Insumos', icono: 'box', Pantalla: PanelInsumos },
-  { id: 'carta', etiqueta: 'Gestión de carta', icono: 'book', Pantalla: Carta },
-  { id: 'categorias', etiqueta: 'Categorías', icono: 'tag', Pantalla: Categorias },
-  { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas },
-  { id: 'pedidos', etiqueta: 'Tomar pedido', icono: 'order', Pantalla: Pedidos },
-  { id: 'personal', etiqueta: 'Personal', icono: 'users', Pantalla: Personal },
-  { id: 'practica', etiqueta: 'Práctica Lab 12', icono: 'tag', Pantalla: ListaPractica },
+  { id: 'insumos', etiqueta: 'Insumos', icono: 'box', Pantalla: PanelInsumos, foto: 'cocina', frase: 'Lo que hay en el almacén y cuánto cuesta' },
+  { id: 'carta', etiqueta: 'Carta', icono: 'book', Pantalla: Carta, foto: 'lomo_saltado', frase: 'Los platillos que se venden y su precio' },
+  { id: 'categorias', etiqueta: 'Categorías', icono: 'tag', Pantalla: Categorias, foto: 'papa_huancaina', frase: 'Cómo se agrupa la carta' },
+  { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas, foto: 'arroz_con_pollo', frase: 'Qué lleva cada platillo y cuánto cuesta prepararlo' },
+  { id: 'pedidos', etiqueta: 'Tomar pedido', icono: 'order', Pantalla: Pedidos, foto: 'salon', frase: 'La carta como la ve el mozo' },
+  { id: 'personal', etiqueta: 'Personal', icono: 'users', Pantalla: Personal, foto: 'salon', frase: 'El equipo de la sede' },
+  { id: 'practica', etiqueta: 'Práctica Lab 12', icono: 'tag', Pantalla: ListaPractica, foto: 'ceviche', frase: 'Ejercicio del laboratorio 12' },
 ]
 
 const iniciales = (nombre) => nombre.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
@@ -42,7 +43,7 @@ function App() {
 
   if (!conSesion) {
     return (
-      <div className="theme-root theme-light-wine">
+      <div className="theme-root theme-catalogo">
         <Login />
       </div>
     )
@@ -53,58 +54,42 @@ function App() {
   const Pantalla = actual.Pantalla
 
   return (
-    <div className="app-shell theme-root theme-light-wine">
-      <header className="mobile-header">
-        <button type="button" className="icon-btn" onClick={() => setMovil(!movil)} aria-label="Abrir menú"><Icon name="menu" /></button>
-        <div className="brand compact">
-          <span className="brand-mark">G<i /></span>
-          <strong>GastroMind</strong>
+    <div className="app-shell theme-root theme-catalogo">
+      {/* Rediseño v2: barra superior con pestañas (la web de Spring usa menú lateral; así se distinguen) */}
+      <header className="barra-catalogo">
+        <div className="barra-catalogo-fila">
+          <div className="marca-catalogo">
+            <img src="/logo.svg" alt="" />
+            <div>
+              <strong>GastroMind</strong>
+              <span>Catálogo y costos</span>
+            </div>
+          </div>
+          <nav aria-label="Navegación principal" className={movil ? 'pestanas-catalogo abierto' : 'pestanas-catalogo'}>
+            {MENU.map((m) => (
+              <button type="button" key={m.id} className={pagina === m.id ? 'activa' : ''}
+                onClick={() => { setPagina(m.id); setMovil(false) }}>
+                <Icon name={m.icono} size={16} />
+                <span>{m.etiqueta}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="usuario-catalogo">
+            <span className="sede-catalogo"><Icon name="store" size={14} />Sede Central</span>
+            <span className="avatar-catalogo" title={`${usuario.nombre} · ${ROL[usuario.rol] ?? usuario.rol}`}>{iniciales(usuario.nombre)}</span>
+            <button type="button" className="icon-btn claro" aria-label="Cerrar sesión" onClick={sesion.cerrar}><Icon name="logout" /></button>
+            <button type="button" className="icon-btn claro menu-movil" onClick={() => setMovil(!movil)} aria-label="Abrir menú"><Icon name="menu" /></button>
+          </div>
         </div>
-        <span className="mobile-avatar">{iniciales(usuario.nombre)}</span>
+        <div className="franja-catalogo" style={{ backgroundImage: `url(/img/${actual.foto}.jpg)` }}>
+          <div className="franja-texto">
+            <span>{fechaHoy()} · <i /> Sistema operativo</span>
+            <h2>{actual.etiqueta}</h2>
+            <p>{actual.frase}</p>
+          </div>
+        </div>
       </header>
-      <aside className={`sidebar ${movil ? 'open' : ''}`}>
-        <div className="brand">
-          <span className="brand-mark">G<i /></span>
-          <div>
-            <strong>GastroMind</strong>
-            <span>Administración</span>
-          </div>
-        </div>
-        <nav aria-label="Navegación principal">
-          <span className="nav-label">GESTIÓN</span>
-          {MENU.map((m) => (
-            <button type="button" key={m.id} className={pagina === m.id ? 'active' : ''}
-              onClick={() => { setPagina(m.id); setMovil(false) }}>
-              <Icon name={m.icono} />
-              <span>{m.etiqueta}</span>
-              {pagina === m.id && <i />}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="venue">
-            <span><Icon name="store" /></span>
-            <div>
-              <small>Restaurante activo</small>
-              <strong>Sede Central</strong>
-            </div>
-          </div>
-          <div className="user-mini">
-            <span>{iniciales(usuario.nombre)}</span>
-            <div>
-              <strong>{usuario.nombre}</strong>
-              <small>{ROL[usuario.rol] ?? usuario.rol}</small>
-            </div>
-            <button type="button" aria-label="Cerrar sesión" onClick={sesion.cerrar}><Icon name="logout" /></button>
-          </div>
-        </div>
-      </aside>
-      {movil && <button type="button" className="backdrop" onClick={() => setMovil(false)} aria-label="Cerrar menú" />}
-      <main className="main-content">
-        <div className="top-utility">
-          <span>{fechaHoy()}</span>
-          <span className="estado-sistema"><i /> Sistema operativo</span>
-        </div>
+      <main className="main-content contenido-catalogo">
         <Pantalla key={actual.id} />
       </main>
     </div>

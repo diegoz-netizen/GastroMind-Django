@@ -183,7 +183,23 @@ export function Toast({ titulo, texto, onCerrar }) {
 }
 
 // Recuadro del platillo o insumo: su ícono o la inicial del nombre
+// Rediseño v2: fotos de los platillos de la carta de demo (mismas que la web y la app)
+const FOTOS = [
+  ['lomo saltado', 'lomo_saltado'],
+  ['ceviche', 'ceviche'],
+  ['arroz con pollo', 'arroz_con_pollo'],
+  ['papa a la huanca', 'papa_huancaina'],
+]
+
+export function fotoDe(nombre) {
+  const clave = (nombre ?? '').toLowerCase()
+  const foto = FOTOS.find(([inicio]) => clave.startsWith(inicio))
+  return foto ? `/img/${foto[1]}.jpg` : null
+}
+
 export function Miniatura({ nombre, icono, clase }) {
+  const foto = !icono && fotoDe(nombre)
+  if (foto) return <img className={`${clase} con-foto`} src={foto} alt="" />
   return (
     <span className={clase}>
       {icono ?? nombre.slice(0, 1)}
