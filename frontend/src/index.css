@@ -2155,7 +2155,7 @@ img.con-foto { object-fit: cover; padding: 0; }
 .catalog-visual.con-foto > * { position: relative; z-index: 1; }
 
 /* Ingreso: foto del salón a pantalla completa y la tarjeta al centro (Spring lo hace en dos columnas) */
-.theme-catalogo .login-page { background: linear-gradient(160deg, rgba(11,42,32,.86), rgba(11,42,32,.62)), url('/img/salon.jpg') center / cover; min-height: 100vh; }
+.theme-catalogo .login-page { background: linear-gradient(160deg, rgba(11,42,32,.86), rgba(11,42,32,.62)), var(--foto-login) center / cover; min-height: 100vh; }
 .theme-catalogo .login-brand, .theme-catalogo .login-foot { color: #fff; }
 .theme-catalogo .login-brand span, .theme-catalogo .login-brand small, .theme-catalogo .login-foot { color: #cfe3da; }
 .brand-logo.large { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }

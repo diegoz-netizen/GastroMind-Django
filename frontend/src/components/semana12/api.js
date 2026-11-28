@@ -1,8 +1,9 @@
 import axios from 'axios'
+import { URL_DJANGO, URL_SPRING as SPRING } from '../../config'
 
 // Django (8000) entrega el catálogo y los reportes; Spring (8080) hace el login, el personal, las mesas y los pedidos.
 // Django no tiene login: valida el mismo token que emite Spring.
-const URL_SPRING = 'http://localhost:8080/api'
+const URL_SPRING = `${SPRING}/api`
 const CLAVE_TOKEN = 'gastromind_token'
 const CLAVE_USUARIO = 'gastromind_usuario'
 
@@ -25,7 +26,7 @@ function crearCliente(baseURL) {
   return cliente
 }
 
-const api = crearCliente('http://127.0.0.1:8000/api/catalogo')
+const api = crearCliente(`${URL_DJANGO}/api/catalogo`)
 export const apiSpring = crearCliente(URL_SPRING)
 
 export const sesion = {

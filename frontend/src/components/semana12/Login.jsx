@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { iniciarSesion } from './api'
 import { Button, Field, Icon } from '../../ui'
+import { recurso } from '../../config'
 import { mensajesDeError } from './errores'
 
 // Inicio de sesión: el login lo hace Spring; Django valida el mismo token
@@ -26,7 +27,7 @@ function Login() {
   return (
     <main className="login-page">
       <div className="login-brand">
-        <img className="brand-logo large" src="/logo.svg" alt="" />
+        <img className="brand-logo large" src={recurso('logo.svg')} alt="" />
         <div>
           <strong>GastroMind</strong>
           <span>Administración</span>

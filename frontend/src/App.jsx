@@ -10,6 +10,7 @@ import Laboratorio from './components/catalogo/Laboratorio'
 import ProveedoresCompras from './components/catalogo/ProveedoresCompras'
 import Reportes from './components/catalogo/Reportes'
 import { Icon } from './ui'
+import { OPERACION_URL, recurso } from './config'
 
 // Panel de administración de GastroMind. App elige la pantalla; cada pantalla pide sus datos a la API.
 // Rediseño v2: cada sección tiene su foto y su frase en la franja de arriba
@@ -25,7 +26,6 @@ const MENU = [
 ]
 
 // La web de Operación (Spring): mesas, pedidos de hoy, compras recibidas, mermas y personal
-const OPERACION_URL = import.meta.env.VITE_OPERACION_URL ?? 'http://localhost:5173'
 
 const iniciales = (nombre) => nombre.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
 const ROL = { ADMINISTRADOR: 'Administrador', MOZO: 'Mozo', COCINERO: 'Cocinero', ALMACENERO: 'Almacenero' }
@@ -64,7 +64,7 @@ function App() {
       <header className="barra-catalogo">
         <div className="barra-catalogo-fila">
           <div className="marca-catalogo">
-            <img src="/logo.svg" alt="" />
+            <img src={recurso('logo.svg')} alt="" />
             <div>
               <strong>GastroMind</strong>
               <span>Catálogo y costos</span>
@@ -87,7 +87,7 @@ function App() {
             <button type="button" className="icon-btn claro menu-movil" onClick={() => setMovil(!movil)} aria-label="Abrir menú"><Icon name="menu" /></button>
           </div>
         </div>
-        <div className="franja-catalogo" style={{ backgroundImage: `url(/img/${actual.foto}.jpg)` }}>
+        <div className="franja-catalogo" style={{ backgroundImage: `url(${recurso(`img/${actual.foto}.jpg`)})` }}>
           <div className="franja-texto">
             <span>{fechaHoy()} · <i /> Sistema operativo</span>
             <h2>{actual.etiqueta}</h2>

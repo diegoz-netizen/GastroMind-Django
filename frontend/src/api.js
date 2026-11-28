@@ -1,9 +1,10 @@
 import axios from 'axios'
+import { URL_DJANGO } from './config'
 
 // Lab 12, Ejercicio 3: una sola instancia de Axios para la Parte 1 (src/practica).
 // La dirección del servidor está solo aquí: si Django cambia de puerto o de dominio, se cambia en un lugar.
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: `${URL_DJANGO}/api`,
   timeout: 8000,
 })
 
