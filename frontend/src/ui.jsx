@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { recurso } from './config'
 
 // Componentes base del panel, portados del diseño de Figma Make (barra lateral clara + vino).
 const trazos = {
@@ -202,7 +203,7 @@ const FOTOS = [
 export function fotoDe(nombre) {
   const clave = (nombre ?? '').toLowerCase()
   const foto = FOTOS.find(([inicio]) => clave.startsWith(inicio))
-  return foto ? `/img/${foto[1]}.jpg` : null
+  return foto ? recurso(`img/${foto[1]}.jpg`) : null
 }
 
 export function Miniatura({ nombre, icono, clase }) {
