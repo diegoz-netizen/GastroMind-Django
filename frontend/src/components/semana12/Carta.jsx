@@ -199,7 +199,7 @@ function Carta() {
                   <strong>Lleva receta</strong>
                   <small>Permite calcular el costo del platillo.</small>
                 </span>
-                <input name="requiere_receta" type="checkbox" checked={form.requiere_receta} onChange={cambiarCampo} />
+                <input name="requiere_receta" type="checkbox" aria-label="Lleva receta" checked={form.requiere_receta} onChange={cambiarCampo} />
                 <i />
               </label>
               {general && <p className="form-errors">{general}</p>}

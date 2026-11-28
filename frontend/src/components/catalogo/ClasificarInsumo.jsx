@@ -35,8 +35,9 @@ function ClasificarInsumo({ insumo, onCambio }) {
         {insumo.tipo_control === 'LIBRE' ? 'LIBRE' : 'RECETA'} · Cambiar
       </button>
       {abierto && (
-        <div className="modal-catalogo-fondo" onClick={() => setAbierto(false)}>
-          <form className="modal-catalogo" onSubmit={guardar} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-catalogo-fondo">
+          <button type="button" className="cerrar-fondo" aria-label="Cerrar" onClick={() => setAbierto(false)} />
+          <form className="modal-catalogo" onSubmit={guardar}>
             <h2>Clasificar {insumo.nombre}</h2>
             <label>Control
               <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>

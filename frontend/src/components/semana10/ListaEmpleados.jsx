@@ -3,7 +3,7 @@ import EmpleadoCard from './EmpleadoCard'
 
 const ROLES = ['MOZO', 'COCINERO', 'ALMACENERO', 'ADMINISTRADOR']
 const FORM_VACIO = { nombreCompleto: '', correo: '', rol: 'MOZO', restauranteId: '1' }
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const CORREO_VALIDO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
 
 // Personal con buscador (nombre o correo) y formulario de registro (HU-01).
 // La lista vive en el estado: falta enviar a POST /api/empleados de Spring para guardarlo.

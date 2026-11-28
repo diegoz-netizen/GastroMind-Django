@@ -38,8 +38,9 @@ function EditorReceta({ platillo, onCerrar, onGuardado }) {
   }
 
   return (
-    <div className="modal-catalogo-fondo" onClick={onCerrar}>
-      <form className="modal-catalogo ancho" onSubmit={guardar} onClick={(e) => e.stopPropagation()}>
+    <div className="modal-catalogo-fondo">
+      <button type="button" className="cerrar-fondo" aria-label="Cerrar" onClick={onCerrar} />
+      <form className="modal-catalogo ancho" onSubmit={guardar}>
         <h2>Receta de {platillo.nombre}</h2>
         <p className="ayuda-catalogo">Cantidad por porción, en la unidad del insumo. Precio de venta {enSoles(platillo.precio)}.</p>
         <div className="lineas-receta">
