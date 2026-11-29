@@ -81,7 +81,7 @@ function App() {
           </nav>
           <div className="usuario-catalogo">
             <a className="ir-operacion" href={OPERACION_URL} target="_blank" rel="noreferrer"><Icon name="arrow" size={14} />Ir a Operación</a>
-            <span className="sede-catalogo"><Icon name="store" size={14} />Sede Central</span>
+            <span className="sede-catalogo"><Icon name="store" size={14} />{(usuario.restaurante ?? 'Mi restaurante').replace(/^GastroMind Demo - /, '')}</span>
             <span className="avatar-catalogo" title={`${usuario.nombre} · ${ROL[usuario.rol] ?? usuario.rol}`}>{iniciales(usuario.nombre)}</span>
             <button type="button" className="icon-btn claro" aria-label="Cerrar sesión" onClick={sesion.cerrar}><Icon name="logout" /></button>
             <button type="button" className="icon-btn claro menu-movil" onClick={() => setMovil(!movil)} aria-label="Abrir menú"><Icon name="menu" /></button>

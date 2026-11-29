@@ -49,7 +49,7 @@ export const sesion = {
 export async function iniciarSesion(correo, password) {
   const { data } = await axios.post(`${URL_SPRING}/auth/login`, { correo, password }, { timeout: 8000 })
   sessionStorage.setItem(CLAVE_TOKEN, data.token)
-  sessionStorage.setItem(CLAVE_USUARIO, JSON.stringify({ nombre: data.nombreCompleto, rol: data.rol }))
+  sessionStorage.setItem(CLAVE_USUARIO, JSON.stringify({ nombre: data.nombreCompleto, rol: data.rol, restaurante: data.restauranteNombre }))
   window.dispatchEvent(new Event('sesion-cambio'))
   return data
 }
