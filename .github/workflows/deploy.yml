@@ -13,6 +13,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      recrear_base:
+        description: "Recrear la base con el seed (borra los datos de prueba: después de una prueba de carga o antes de una demo)"
+        type: boolean
+        default: false
 
 # Un despliegue a la vez; si llega otro, espera (no cancela uno a medias)
 concurrency:
@@ -56,9 +61,10 @@ jobs:
       - name: Desplegar en el servidor
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
+          RECREAR_BASE: ${{ github.event_name == 'workflow_dispatch' && inputs.recrear_base && 'true' || 'false' }}
         run: |
           ssh -i ~/.ssh/gastromind.pem -o BatchMode=yes -o ConnectTimeout=20 "ubuntu@$EC2_HOST" \
-            'cd ~/gastromind/GastroMind-SpringBoot && git pull --ff-only && bash deploy/actualizar.sh'
+            "cd ~/gastromind/GastroMind-SpringBoot && git pull --ff-only && RECREAR_BASE=$RECREAR_BASE bash deploy/actualizar.sh"
 
       - name: Comprobar desde internet
         env:
