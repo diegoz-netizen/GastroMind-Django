@@ -1,0 +1,75 @@
+# CD: despliega en AWS (EC2) cada vez que el CI pasa en verde sobre main.
+# Flujo completo: PR revisado → merge a main → CI (pruebas, esquema y seed) → este workflow → servidor actualizado.
+# Secretos del repo (Settings → Secrets and variables → Actions):
+#   EC2_HOST     IP elástica o dominio del servidor
+#   EC2_SSH_KEY  contenido completo de la llave .pem (nunca se escribe en el repo)
+# Copia del workflow del repo de Spring (allí están el compose de producción y deploy/actualizar.sh):
+# un cambio en cualquiera de los dos repos despliega los dos.
+name: CD - Despliegue en AWS
+
+on:
+  workflow_run:
+    workflows: ["CI - Tests"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Un despliegue a la vez; si llega otro, espera (no cancela uno a medias)
+concurrency:
+  group: despliegue-aws
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    # Solo si el CI terminó bien y fue un push a main (no un PR), o si se lanzó a mano
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Cada despliegue queda registrado en el entorno «produccion» del repo (pestaña Deployments)
+    environment: produccion
+    steps:
+      - name: Comprobar los secretos
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::error::Faltan los secretos EC2_HOST y EC2_SSH_KEY (ver GastroMind-SpringBoot/docs/DESPLIEGUE_AWS.md, sección CI/CD)"
+            exit 1
+          fi
+
+      - name: Preparar la llave SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/gastromind.pem
+          chmod 600 ~/.ssh/gastromind.pem
+          ssh-keyscan -T 20 -H "$EC2_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Desplegar en el servidor
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          ssh -i ~/.ssh/gastromind.pem -o BatchMode=yes -o ConnectTimeout=20 "ubuntu@$EC2_HOST" \
+            'cd ~/gastromind/GastroMind-SpringBoot && git pull --ff-only && bash deploy/actualizar.sh'
+
+      - name: Comprobar desde internet
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          for ruta in / /catalogo/; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://$EC2_HOST$ruta")
+            echo "$ruta -> $codigo"
+            [ "$codigo" = "200" ] || exit 1
+          done
+
+      - name: Borrar la llave
+        if: always()
+        run: rm -f ~/.ssh/gastromind.pem
