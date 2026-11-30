@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import api, { apiSpring } from './api'
 import { useCargar } from './hooks'
-import { Badge, Button, Cargando, Empty, ErrorCarga, Icon, PageTitle, Toast, fotoDe } from '../../ui'
+import { Badge, Button, Cargando, Empty, ErrorCarga, Icon, PageTitle, Toast } from '../../ui'
+import { fotoDe } from '../../fotos'
 import { mensajesDeError } from './errores'
 
 const dinero = (n) => `S/ ${Number(n).toFixed(2)}`

@@ -513,6 +513,27 @@ class CartaPermisosTest(BaseCatalogoTest):
                              {'nombre': 'Lomo saltado', 'precio': '25.00', 'categoria': self.fondos.id}, format='json')
         self.assertEqual(r.status_code, 201)
 
+    def test_platillo_repetido_en_la_carta_responde_400(self):
+        # Lab 14: validate_nombre (sin distinguir mayúsculas); otro restaurante sí puede usar el mismo nombre
+        Producto.objects.create(categoria=self.fondos, nombre='Lomo saltado', precio=Decimal('30.00'))
+        self.con_token(token_como_spring(self.admin_central))
+        r = self.client.post('/api/catalogo/productos/',
+                             {'nombre': 'LOMO SALTADO', 'precio': '25.00', 'categoria': self.fondos.id}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()['campos']['nombre'], 'Ya existe un platillo con ese nombre en tu carta.')
+        self.con_token(token_como_spring(self.admin_norte))
+        r = self.client.post('/api/catalogo/productos/',
+                             {'nombre': 'Lomo saltado', 'precio': '25.00', 'categoria': self.bebidas_norte.id}, format='json')
+        self.assertEqual(r.status_code, 201)
+
+    def test_buscar_platillos_por_nombre_o_categoria(self):
+        Producto.objects.create(categoria=self.fondos, nombre='Lomo saltado', precio=Decimal('30.00'))
+        Producto.objects.create(categoria=self.fondos, nombre='Ají de gallina', precio=Decimal('26.00'))
+        self.con_token(token_como_spring(self.admin_central))
+        nombres = lambda q: [p['nombre'] for p in self.client.get('/api/catalogo/productos/', {'search': q}).json()]
+        self.assertEqual(nombres('lomo'), ['Lomo saltado'])
+        self.assertEqual(len(nombres('fondos')), 2)
+
     def test_producto_con_categoria_de_otro_restaurante_responde_400(self):
         self.con_token(token_como_spring(self.admin_central))
         r = self.client.post('/api/catalogo/productos/',

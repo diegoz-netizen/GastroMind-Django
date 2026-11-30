@@ -158,6 +158,20 @@ Diego Panez · Victor Santamaría · Piero Guevara
 | 07 · ORM avanzado | `catalogo/` | `models.py` (QuerySet propio), `api_views.py`, `reportes/` (`transaction.atomic`, `F()`, `select_related` / `prefetch_related`) |
 | 08 · Django REST Framework | `catalogo/` | `serializers.py`, `api_views.py` (ViewSets, filtros, `@action`), `api_urls.py` (`DefaultRouter`), `authentication.py` |
 | 09 a 11 · React | `frontend/src/` | `datos.js` y `components/` (`semana09/`, `semana10/`, `semana11/`, `compartido/`) |
+| 14 · Componentes de comercio electrónico | `practica/cafeteria/`, `frontend/src/pages/`, `docs/PAGOS.md` | Parte 1: cafetería (modelos, migraciones, `ProductoViewSet` con búsqueda, router, `crear_pedido` con `transaction.atomic` y `F()`, pago simulado). Parte 2: `ProductoViewSet` del integrador con búsqueda y `validate_nombre`, `PlatillosPage.jsx` (listado) y `PlatilloDetallePage.jsx` (`/platillos/:id`). Módulo de pago en `docs/PAGOS.md` |
+
+### Lab 14: componentes y rutas
+
+| Componente | GastroMind (integrador) | Cafetería (práctica) |
+|---|---|---|
+| Base de datos | `catalogo/models.py`: Categoria → Producto → RecetaDetalle ← Ingrediente (`managed = False`, PostgreSQL compartida con Spring) | `catalogo/` y `pedidos/models.py` (SQLite, con migraciones propias) |
+| Serializer y regla | `ProductoRecetaSerializer`: `validate_nombre` (sin repetidos en la carta), precio > 0 y `validate_categoria`. Guardar la receta usa `transaction.atomic` | `ProductoSerializer.validate_precio` |
+| Controlador | `ProductoViewSet` (`?search=`) | `ProductoViewSet`, `crear_pedido` y `pagar_pedido` |
+| Ruta | `/api/catalogo/productos/`, `/api/catalogo/productos/<id>/` y `/receta/` | `/api/productos/`, `/api/crear-pedido/` y `/api/pedidos/<id>/pagar/` |
+| Vista React | Laboratorio → «Platillos: listado y detalle (Lab 14)» (`#/platillos/:id`) | Laboratorio → «Cafetería (Lab 14)» |
+| Pago | [`docs/PAGOS.md`](docs/PAGOS.md): se cobra al cerrar la mesa (Spring), con Culqi en la Semana 16 | Pago simulado |
+
+Para correr la práctica: `cd practica/cafeteria` y luego `..\..\venv\Scripts\python manage.py runserver 8001` (ver su [README](practica/cafeteria/README.md)).
 
 Serializers, vistas y URLs se quedan dentro de cada app, como en el curso (`api_views.py` y `api_urls.py`, PPT de la Semana 08). Los reportes van en `catalogo/reportes/`; los tests, en `catalogo/tests/` y `catalogo/reportes/tests/`.
 
