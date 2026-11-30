@@ -11,7 +11,8 @@ const dinero = (n) => `S/ ${Number(n).toFixed(2)}`
 const margen = (p) => (p.porcentaje_costo == null ? null : Math.round(100 - Number(p.porcentaje_costo)))
 
 // Gestión de carta (HU-07): lista, alta, edición y activar/desactivar. Un platillo no se borra (CA-07).
-function Carta() {
+// onVer(id) abre la ficha del platillo (/platillos/:id), que maneja pages/PlatillosPage.jsx
+function Carta({ onVer }) {
   const { datos, setDatos, cargando, error, recargar } = useCargar(async () => {
     const [productos, categorias] = await Promise.all([api.get('/productos/'), api.get('/categorias/')])
     return { platillos: productos.data, categorias: categorias.data }
@@ -36,7 +37,7 @@ function Carta() {
   const promedio = platillos.length ? platillos.reduce((s, p) => s + Number(p.precio), 0) / platillos.length : 0
   const texto = busqueda.trim().toLowerCase()
   const visibles = platillos.filter((p) => {
-    const coincide = p.nombre.toLowerCase().includes(texto)
+    const coincide = p.nombre.toLowerCase().includes(texto) || (p.categoria_nombre ?? '').toLowerCase().includes(texto)
     return coincide && (filtro === 'Todos' || (filtro === 'Activos') === (p.estado === 'ACTIVO'))
   })
 
@@ -116,7 +117,7 @@ function Carta() {
       <div className="split-layout">
         <section className="content-card">
           <div className="card-toolbar toolbar-wrap">
-            <Search value={busqueda} onChange={setBusqueda} placeholder="Buscar platillo" />
+            <Search value={busqueda} onChange={setBusqueda} placeholder="Buscar platillo o categoría" />
             <div className="segmented">
               {['Todos', 'Activos', 'Inactivos'].map((f) => (
                 <button type="button" key={f} className={filtro === f ? 'active' : ''} onClick={() => setFiltro(f)}>{f}</button>
@@ -152,7 +153,7 @@ function Carta() {
                       <div className="dish-name">
                         <Miniatura clase={`dish-thumb food-${i % 4}`} nombre={p.nombre} />
                         <p>
-                          <strong>{p.nombre}</strong>
+                          <button type="button" className="dish-link" onClick={() => onVer?.(p.id)}>{p.nombre}</button>
                           <small>{p.categoria_nombre}</small>
                         </p>
                       </div>
@@ -160,6 +161,7 @@ function Carta() {
                       <span className="margin numeric">{m == null ? '—' : `${m}%`}</span>
                       <Badge tone={activo ? 'success' : 'neutral'}>{activo ? 'Activo' : 'Inactivo'}</Badge>
                       <div className="row-actions">
+                        {onVer && <Button variant="ghost" icon="eye" onClick={() => onVer(p.id)}>Ver</Button>}
                         {puedeEscribir && (
                           <>
                             <Button variant="ghost" icon="edit" onClick={() => editar(p)}>Editar</Button>

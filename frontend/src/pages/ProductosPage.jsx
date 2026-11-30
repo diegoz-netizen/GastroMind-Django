@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
-// Lab 14, Ejercicio 7: la vista de React de la cafetería (practica/cafeteria, otro proyecto Django en el puerto 8001).
+// Vista de React de la cafetería (practica/cafeteria, otro proyecto Django en el puerto 8001). No es parte de
+// GastroMind: se abre aparte en #/cafeteria (ver main.jsx), sin el menú del panel.
 // Recorrido: useEffect → api.get → ruta /api/productos/ → ProductoViewSet → ProductoSerializer → SQLite → JSON → setState
 const api = axios.create({ baseURL: import.meta.env.VITE_CAFETERIA_URL ?? 'http://127.0.0.1:8001/api', timeout: 8000 })
 
@@ -31,9 +32,10 @@ function ProductosPage() {
   }, [busqueda])
 
   return (
+    <main className="pagina-cafeteria">
     <section className="tarjeta">
       <div className="titulo-tarjeta">
-        <h2>Cafetería · catálogo (Lab 14)</h2>
+        <h2>Cafetería · catálogo</h2>
         <input type="search" className="buscador-lab" placeholder="Buscar producto o categoría" value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar producto" />
       </div>
@@ -53,6 +55,7 @@ function ProductosPage() {
         ))}
       </ul>
     </section>
+    </main>
   )
 }
 

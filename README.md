@@ -168,7 +168,7 @@ Diego Panez · Victor Santamaría · Piero Guevara
 | Serializer y regla | `ProductoRecetaSerializer`: `validate_nombre` (sin repetidos en la carta), precio > 0 y `validate_categoria`. Guardar la receta usa `transaction.atomic` | `ProductoSerializer.validate_precio` |
 | Controlador | `ProductoViewSet` (`?search=`) | `ProductoViewSet`, `crear_pedido` y `pagar_pedido` |
 | Ruta | `/api/catalogo/productos/`, `/api/catalogo/productos/<id>/` y `/receta/` | `/api/productos/`, `/api/crear-pedido/` y `/api/pedidos/<id>/pagar/` |
-| Vista React | Laboratorio → «Platillos: listado y detalle (Lab 14)» (`#/platillos/:id`) | Laboratorio → «Cafetería (Lab 14)» |
+| Vista React | Carta: listado (`pages/PlatillosPage.jsx` + `Carta.jsx`) y ficha del platillo (`PlatilloDetallePage.jsx`, `#/platillos/:id`) | Página aparte en `http://localhost:5174/#/cafeteria` (fuera del panel) |
 | Pago | [`docs/PAGOS.md`](docs/PAGOS.md): se cobra al cerrar la mesa (Spring), con Culqi en la Semana 16 | Pago simulado |
 
 Para correr la práctica: `cd practica/cafeteria` y luego `..\..\venv\Scripts\python manage.py runserver 8001` (ver su [README](practica/cafeteria/README.md)).
