@@ -2460,3 +2460,18 @@ img.con-foto { object-fit: cover; padding: 0; }
 /* Cierre al hacer clic fuera del panel: botón nativo transparente detrás del contenido (accesible con teclado) */
 .cerrar-fondo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: default; }
 .modal-catalogo { position: relative; z-index: 1; }
+
+/* Lab 14: detalle de un platillo */
+.detalle-platillo { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; margin-top: 12px; }
+.detalle-platillo .foto-detalle { width: 220px; height: 220px; border-radius: 18px; object-fit: cover; display: grid; place-items: center; background: #e6f1ec; font-size: 64px; font-weight: 800; }
+.detalle-platillo h2 { margin: 6px 0 10px; }
+.receta-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.receta-lista li { display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e4df; padding: 5px 0; }
+@media (max-width: 700px) { .detalle-platillo { grid-template-columns: 1fr; } }
+.detalle-platillo .ficha-datos, .detalle-platillo .receta-lista { max-width: 460px; }
+.detalle-platillo h3 { margin: 16px 0 6px; }
+/* Ficha del platillo (Carta → #/platillos/:id) */
+.dish-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
+.dish-link:hover { color: var(--brand, #1f5f4a); text-decoration: underline; }
+.btn-volver svg { transform: rotate(180deg); }
+.content-card.detalle-platillo { padding: 22px; margin-top: 0; }

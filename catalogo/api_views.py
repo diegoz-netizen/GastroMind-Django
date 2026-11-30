@@ -211,6 +211,9 @@ class ProductoViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, EsAdminParaEscribir]
     serializer_class = ProductoRecetaSerializer
     http_method_names = ['get', 'post', 'put', 'patch', 'head', 'options']
+    # Lab 14: ?search= busca por nombre del platillo o de su categoría (el listado de React lo usa)
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre', 'categoria__nombre']
 
     def get_queryset(self):
         restaurante_id = self.request.user.restaurante_id

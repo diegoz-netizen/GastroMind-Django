@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import { sesion } from './components/semana12/api'
-import Carta from './components/semana12/Carta'
 import Categorias from './components/semana12/Categorias'
 import PanelInsumos from './components/semana11/PanelInsumos'
 import Login from './components/semana12/Login'
 import Recetas from './components/semana12/Recetas'
 import IngenieriaMenu from './components/catalogo/IngenieriaMenu'
-import Laboratorio from './components/catalogo/Laboratorio'
 import ProveedoresCompras from './components/catalogo/ProveedoresCompras'
 import Reportes from './components/catalogo/Reportes'
+import PlatillosPage from './pages/PlatillosPage'
 import { Icon } from './ui'
 import { OPERACION_URL, recurso } from './config'
 
@@ -16,13 +15,12 @@ import { OPERACION_URL, recurso } from './config'
 // Rediseño v2: cada sección tiene su foto y su frase en la franja de arriba
 const MENU = [
   { id: 'insumos', etiqueta: 'Insumos', icono: 'box', Pantalla: PanelInsumos, foto: 'cocina', frase: 'Alta de insumos, su costo, su mínimo y cómo se controlan' },
-  { id: 'carta', etiqueta: 'Carta', icono: 'book', Pantalla: Carta, foto: 'lomo_saltado', frase: 'Los platillos que se venden y su precio' },
+  { id: 'carta', etiqueta: 'Carta', icono: 'book', Pantalla: PlatillosPage, foto: 'lomo_saltado', frase: 'Los platillos que se venden y su precio' },
   { id: 'categorias', etiqueta: 'Categorías', icono: 'tag', Pantalla: Categorias, foto: 'papa_huancaina', frase: 'Cómo se agrupa la carta' },
   { id: 'recetas', etiqueta: 'Recetas y costos', icono: 'recipe', Pantalla: Recetas, foto: 'arroz_con_pollo', frase: 'Qué lleva cada platillo y cuánto cuesta prepararlo' },
   { id: 'compras', etiqueta: 'Proveedores y compras', corta: 'Proveedores', icono: 'truck', Pantalla: ProveedoresCompras, foto: 'pollo_plancha', frase: 'Qué comprar esta semana, a quién y a qué precio' },
   { id: 'reportes', etiqueta: 'Reportes', icono: 'chart', Pantalla: Reportes, foto: 'tallarines_verdes', frase: 'Ventas, costos, mermas y teórico contra real' },
   { id: 'menu', etiqueta: 'Ingeniería de menú', corta: 'Menú', icono: 'star', Pantalla: IngenieriaMenu, foto: 'ceviche', frase: 'Qué platillos convienen: popularidad × margen de cada uno' },
-  { id: 'laboratorio', etiqueta: 'Laboratorio', icono: 'users', Pantalla: Laboratorio, foto: 'salon', frase: 'Pantallas de los laboratorios del curso: tomar pedido, personal y práctica' },
 ]
 
 // La web de Operación (Spring): mesas, pedidos de hoy, compras recibidas, mermas y personal
@@ -37,7 +35,8 @@ function fechaHoy() {
 
 function App() {
   const [conSesion, setConSesion] = useState(Boolean(sesion.token()))
-  const [pagina, setPagina] = useState('insumos')
+  // Un enlace a la ficha de un platillo (#/platillos/:id) abre directo la Carta
+  const [pagina, setPagina] = useState(() => (window.location.hash.startsWith('#/platillos') ? 'carta' : 'insumos'))
   const [movil, setMovil] = useState(false)
 
   useEffect(() => {

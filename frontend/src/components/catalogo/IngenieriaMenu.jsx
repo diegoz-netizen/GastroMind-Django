@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import api from '../semana12/api';
 import { enPorcentaje, enSoles, fechaCorta, mensajeError, periodo, periodoDelMes } from './formato';
-import { fotoDe } from '../../ui';
+import { fotoDe } from '../../fotos';
 import { Inicial, Resumen } from './Visual';
 
 // Ingeniería de menú (rediseño v2): popularidad × margen de cada platillo, con el método de Kasavana y Smith.
 // Spring anota cuántos platillos se sirvieron; aquí se cruza con el costo de su receta para decidir qué hacer con cada uno.
 const PERIODOS = [[0, 'Este mes'], [7, 'Últimos 7 días'], [30, 'Últimos 30 días']];
 
-export const CLASES = {
+const CLASES = {
   ESTRELLA: { nombre: 'Estrella', emoji: '⭐', tono: 'verde', resumen: 'Populares y rentables' },
   CABALLO: { nombre: 'Caballo', emoji: '🐴', tono: 'ambar', resumen: 'Populares, poco margen' },
   ROMPECABEZAS: { nombre: 'Rompecabezas', emoji: '🧩', tono: 'azul', resumen: 'Buen margen, se piden poco' },

@@ -158,6 +158,18 @@ Diego Panez · Victor Santamaría · Piero Guevara
 | 07 · ORM avanzado | `catalogo/` | `models.py` (QuerySet propio), `api_views.py`, `reportes/` (`transaction.atomic`, `F()`, `select_related` / `prefetch_related`) |
 | 08 · Django REST Framework | `catalogo/` | `serializers.py`, `api_views.py` (ViewSets, filtros, `@action`), `api_urls.py` (`DefaultRouter`), `authentication.py` |
 | 09 a 11 · React | `frontend/src/` | `datos.js` y `components/` (`semana09/`, `semana10/`, `semana11/`, `compartido/`) |
+| 14 · Componentes de comercio electrónico | `catalogo/` (`ProductoViewSet`, `serializers.py`), `frontend/src/pages/`, `docs/PAGOS.md` | `ProductoViewSet` del integrador con búsqueda y `validate_nombre`, `PlatillosPage.jsx` (listado) y `PlatilloDetallePage.jsx` (`/platillos/:id`). Módulo de pago en `docs/PAGOS.md` |
+
+### Lab 14: componentes y rutas
+
+| Componente | GastroMind |
+|---|---|
+| Base de datos | `catalogo/models.py`: Categoria → Producto → RecetaDetalle ← Ingrediente (`managed = False`, PostgreSQL compartida con Spring) |
+| Serializer y regla | `ProductoRecetaSerializer`: `validate_nombre` (sin repetidos en la carta), precio > 0 y `validate_categoria`. Guardar la receta usa `transaction.atomic` |
+| Controlador | `ProductoViewSet` (`?search=`) |
+| Ruta | `/api/catalogo/productos/`, `/api/catalogo/productos/<id>/` y `/receta/` |
+| Vista React | Carta: listado (`pages/PlatillosPage.jsx` + `Carta.jsx`) y ficha del platillo (`PlatilloDetallePage.jsx`, `#/platillos/:id`) |
+| Pago | [`docs/PAGOS.md`](docs/PAGOS.md): se cobra al cerrar la mesa (Spring), con Culqi en la Semana 16 |
 
 Serializers, vistas y URLs se quedan dentro de cada app, como en el curso (`api_views.py` y `api_urls.py`, PPT de la Semana 08). Los reportes van en `catalogo/reportes/`; los tests, en `catalogo/tests/` y `catalogo/reportes/tests/`.
 

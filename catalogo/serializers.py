@@ -200,6 +200,19 @@ class ProductoRecetaSerializer(serializers.ModelSerializer):
             return None
         return str((costo_de(producto) / producto.precio * 100).quantize(Decimal('0.1'), ROUND_HALF_UP))
 
+    def validate_nombre(self, nombre):
+        # Lab 14: un platillo no se repite en la carta del mismo restaurante (sin distinguir mayúsculas); al editar,
+        # se ignora a sí mismo. Si se repite, la API responde 400 con el error en el campo nombre.
+        request = self.context.get('request')
+        restaurante_id = getattr(getattr(request, 'user', None), 'restaurante_id', None)
+        if restaurante_id is not None:
+            repetidos = Producto.objects.filter(categoria__restaurante_id=restaurante_id, nombre__iexact=nombre)
+            if self.instance is not None:
+                repetidos = repetidos.exclude(pk=self.instance.pk)
+            if repetidos.exists():
+                raise serializers.ValidationError('Ya existe un platillo con ese nombre en tu carta.')
+        return nombre
+
     def validate_categoria(self, value):
         # Valida que la categoría seleccionada pertenezca al restaurante del usuario autenticado
         request = self.context.get('request')

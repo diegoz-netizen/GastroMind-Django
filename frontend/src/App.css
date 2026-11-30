@@ -474,26 +474,6 @@ button.peligro:hover:not(:disabled) {
   font-weight: 500;
 }
 
-/* ---------- Práctica de la cafetería (Lab 11, Parte 1; no se muestra en el panel) ---------- */
-.practica {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.carrito,
-.resumen {
-  padding: 16px;
-  border: 1px solid var(--pizarra-200);
-  border-radius: var(--radio);
-  background-color: #ffffff;
-}
-
-.contador {
-  font-weight: 600;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .kpis {
@@ -501,7 +481,6 @@ button.peligro:hover:not(:disabled) {
   }
 
   .panel,
-  .practica,
   .seccion .formulario {
     grid-template-columns: 1fr;
   }
