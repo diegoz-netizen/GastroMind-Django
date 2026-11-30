@@ -84,7 +84,7 @@ docker compose up --build -d
 
 Guía completa (variables, comprobación y problemas comunes): [`docs/DESPLIEGUE.md`](https://github.com/diegoz-netizen/GastroMind-SpringBoot/blob/main/docs/DESPLIEGUE.md) del repo de Spring.
 
-Variables que lee este servicio (están en `.env.example`): `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `JWT_SECRET` y `CORS_ALLOWED_ORIGINS`.
+Variables que lee este servicio (están en `.env.example`): `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `DJANGO_HTTPS` y `DJANGO_HSTS_SECONDS` (estas dos, solo para producción con HTTPS; ver [Seguridad](#seguridad-lab-15)).
 
 ## Formato de errores (HL-014)
 
@@ -159,6 +159,7 @@ Diego Panez · Victor Santamaría · Piero Guevara
 | 08 · Django REST Framework | `catalogo/` | `serializers.py`, `api_views.py` (ViewSets, filtros, `@action`), `api_urls.py` (`DefaultRouter`), `authentication.py` |
 | 09 a 11 · React | `frontend/src/` | `datos.js` y `components/` (`semana09/`, `semana10/`, `semana11/`, `compartido/`) |
 | 14 · Componentes de comercio electrónico | `catalogo/` (`ProductoViewSet`, `serializers.py`), `frontend/src/pages/`, `docs/PAGOS.md` | `ProductoViewSet` del integrador con búsqueda y `validate_nombre`, `PlatillosPage.jsx` (listado) y `PlatilloDetallePage.jsx` (`/platillos/:id`). Módulo de pago en `docs/PAGOS.md` |
+| 15 · Seguridad | `catalogo/authentication.py`, `permissions.py`, `serializers.py`, `config/settings.py`, `catalogo/tests/test_seguridad.py` | La seguridad del integrador (JWT, roles, datos por restaurante) con su tabla de pruebas y los flags de HTTPS. Ver [Seguridad](#seguridad-lab-15) |
 
 ### Lab 14: componentes y rutas
 
@@ -172,6 +173,47 @@ Diego Panez · Victor Santamaría · Piero Guevara
 | Pago | [`docs/PAGOS.md`](docs/PAGOS.md): se cobra al cerrar la mesa (Spring), con Culqi en la Semana 16 |
 
 Serializers, vistas y URLs se quedan dentro de cada app, como en el curso (`api_views.py` y `api_urls.py`, PPT de la Semana 08). Los reportes van en `catalogo/reportes/`; los tests, en `catalogo/tests/` y `catalogo/reportes/tests/`.
+
+## Seguridad (Lab 15)
+
+La seguridad va por capas y la verificación real ocurre siempre en el servidor: React puede ocultar un botón (`puedeEscribir`), pero solo Django impide la operación.
+
+| Capa | Cómo se cumple en GastroMind | Dónde |
+|---|---|---|
+| Contraseñas con hash | Las crea Spring con BCrypt; Django nunca las lee ni las devuelve (ningún serializer expone `password_hash`) | `catalogo/models.py`, `serializers.py` |
+| Login con token | Spring emite el JWT (`POST /api/auth/login`); Django lo valida con la misma clave, exige empleado ACTIVO y `version_token` vigente | `catalogo/authentication.py` |
+| Permisos por perfil | `IsAuthenticated` por defecto + `EsAdminParaEscribir`, `EsAdminOAlmaceneroParaEscribir`, `EsAdmin` | `catalogo/permissions.py` |
+| Datos propios | Cada consulta se filtra por el `restaurante_id` del token: lo de otro restaurante responde 404, no 403 | `catalogo/api_views.py` (`get_queryset`) |
+| Validación en el servidor | Reglas por campo, `estado`, `costo` y `margen` de solo lectura, el restaurante sale del token | `catalogo/serializers.py` |
+| Configuración segura | `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `JWT_SECRET` y CORS salen de variables de entorno; con `DJANGO_HTTPS=True` y `DEBUG=False` se activan `SECURE_SSL_REDIRECT`, cookies seguras y HSTS | `config/settings.py`, `.env.example` |
+
+Se usa el JWT de Spring (login único) en vez de `rest_framework.authtoken`: las tablas de empleados son de Spring (`managed = False`), así que Django no crea sus propios usuarios.
+
+`DJANGO_HTTPS` está apagado por defecto: `SECURE_SSL_REDIRECT` manda todo a HTTPS y, si el servidor aún se sirve por HTTP, la web dejaría de responder.
+
+### Tabla de pruebas de seguridad
+
+Cada fila es un test de `catalogo/tests/test_seguridad.py` (`python manage.py test catalogo.tests.test_seguridad --settings=config.settings_test`).
+
+| Prueba | Esperado | Obtenido |
+|---|---|---|
+| Listar, crear, editar o borrar platillos sin token | 401 | 401 |
+| Token alterado, de otra clave, vencido o de empleado inactivo | 401 | 401 (`test_catalogo.py`, `AutenticacionJWTTest`) |
+| Perfil limitado (COCINERO) lee la carta | 200 | 200 |
+| Perfil limitado crea o edita un platillo | 403 y el precio no cambia | 403, precio igual |
+| ADMINISTRADOR crea y edita; DELETE | 201 / 200 / 405 (se desactiva, no se borra) | 201 / 200 / 405 |
+| Platillo o insumo de otro restaurante (GET y PATCH) | 404 | 404, dato intacto |
+| La lista solo trae el propio restaurante | sin datos ajenos | sin datos ajenos |
+| Precio 0 o negativo | 400 | 400 |
+| Nombre de platillo repetido (sin importar mayúsculas) | 400 | 400 |
+| Categoría de otro restaurante | 400 | 400 |
+| Insumo con costo 0, stock mínimo 0 o unidad fuera de la lista | 400 | 400 |
+| `estado`, `costo`, `margen`, `id`, `stock_actual` o `restaurante` en el body | se ignoran | se ignoran (estado ACTIVO, stock 0, restaurante del token) |
+| Perfil limitado crea un insumo / pide la lista | 403 / sin `costo_unitario` | 403 / sin el campo |
+| Respuestas de la API con `password` o `hash` | ninguna | ninguna |
+| Nombre con `<script>alert(1)</script>` | se guarda como texto; JSON, no HTML | se guarda igual y vuelve como `application/json`; React lo dibuja como texto (no usa `dangerouslySetInnerHTML`) |
+
+`python manage.py check --deploy` con `DEBUG=False`, una clave larga y `DJANGO_HTTPS=True` deja solo dos avisos: `W005` (`SECURE_HSTS_INCLUDE_SUBDOMAINS`) y `W021` (`SECURE_HSTS_PRELOAD`). No se activan a propósito: obligan a todo el dominio y sus subdominios a HTTPS y son muy difíciles de deshacer.
 
 ## Frontend React (Semanas 09 a 11)
 
