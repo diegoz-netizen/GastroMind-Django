@@ -1,5 +1,6 @@
 """Lab 14, Ejercicio 5: el controlador (en Django, la «view»). Recibe la petición, usa el serializer y responde."""
 from rest_framework import filters, viewsets
+from rest_framework.permissions import AllowAny, IsAdminUser
 
 from .models import Categoria, Producto
 from .serializers import CategoriaSerializer, ProductoSerializer
@@ -8,6 +9,12 @@ from .serializers import CategoriaSerializer, ProductoSerializer
 class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
+
+    def get_permissions(self):
+        # Lab 15: ver el catálogo es público; crear, editar o borrar solo lo hace un administrador (is_staff)
+        if self.action in ('list', 'retrieve'):
+            return [AllowAny()]
+        return [IsAdminUser()]
 
 
 class ProductoViewSet(viewsets.ModelViewSet):
@@ -18,3 +25,9 @@ class ProductoViewSet(viewsets.ModelViewSet):
     serializer_class = ProductoSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['nombre', 'categoria__nombre']
+
+    def get_permissions(self):
+        # Lab 15: ver el catálogo es público; crear, editar o borrar solo lo hace un administrador (is_staff)
+        if self.action in ('list', 'retrieve'):
+            return [AllowAny()]
+        return [IsAdminUser()]

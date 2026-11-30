@@ -1,4 +1,5 @@
 """Lab 14, Ejercicio 4: pedido con detalle y pago. El dinero va en DecimalField y los estados, con choices."""
+from django.contrib.auth.models import User
 from django.db import models
 
 from catalogo.models import Producto
@@ -7,6 +8,9 @@ from catalogo.models import Producto
 class Cliente(models.Model):
     nombre = models.CharField(max_length=120)
     correo = models.EmailField(unique=True)
+    # Lab 15: quién es el cliente al iniciar sesión. La contraseña vive en User (con hash), nunca aquí.
+    # PROTECT: no se borra un usuario que tiene un cliente con pedidos.
+    usuario = models.OneToOneField(User, on_delete=models.PROTECT, null=True, blank=True, related_name='cliente')
 
     def __str__(self):
         return self.nombre

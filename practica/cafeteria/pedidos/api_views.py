@@ -14,11 +14,17 @@ from django.db import transaction
 from django.db.models import F
 from rest_framework import status, viewsets
 from rest_framework.decorators import api_view
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from catalogo.models import Producto
 from .models import Cliente, DetallePedido, Pago, Pedido
 from .serializers import CrearPedidoSerializer, PedidoSerializer
+
+
+def pedidos_visibles(usuario, consulta):
+    """Un cliente solo ve sus pedidos; el administrador (is_staff) ve todos."""
+    return consulta if usuario.is_staff else consulta.filter(cliente__usuario=usuario)
 
 
 class SinStock(Exception):
@@ -27,14 +33,15 @@ class SinStock(Exception):
 
 @api_view(['POST'])
 def crear_pedido(request):
-    """POST /api/crear-pedido/  {"cliente_id": 1, "items": [{"producto_id": 2, "cantidad": 3}]}  → 201 o 400."""
+    """POST /api/crear-pedido/  {"items": [{"producto_id": 2, "cantidad": 3}]}  → 201 o 400 (requiere token)."""
     entrada = CrearPedidoSerializer(data=request.data)
     entrada.is_valid(raise_exception=True)
     datos = entrada.validated_data
 
-    cliente = Cliente.objects.filter(pk=datos['cliente_id']).first()
+    # Lab 15: el dueño del pedido lo decide el servidor con el usuario del token (si no, un cliente podría pedir a nombre de otro)
+    cliente = Cliente.objects.filter(usuario=request.user).first()
     if cliente is None:
-        return Response({'cliente_id': ['No existe ese cliente.']}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Este usuario no tiene un cliente asociado.'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         with transaction.atomic():
@@ -66,7 +73,8 @@ def crear_pedido(request):
 def pagar_pedido(request, pk):
     """POST /api/pedidos/<id>/pagar/  {"metodo": "TARJETA"}  → pago SIMULADO (la pasarela real va en la Semana 16)."""
     with transaction.atomic():
-        pedido = Pedido.objects.select_for_update().filter(pk=pk).first()
+        # Lab 15: se busca solo entre los pedidos del usuario (el administrador ve todos): el ajeno da 404, no datos
+        pedido = pedidos_visibles(request.user, Pedido.objects.select_for_update()).filter(pk=pk).first()
         if pedido is None:
             return Response({'detail': 'No existe ese pedido.'}, status=status.HTTP_404_NOT_FOUND)
         if pedido.estado != Pedido.Estado.PENDIENTE:
@@ -86,5 +94,9 @@ def pagar_pedido(request, pk):
 class PedidoViewSet(viewsets.ReadOnlyModelViewSet):
     """Pedidos con su detalle y sus pagos (solo lectura: se crean con crear_pedido)."""
 
-    queryset = Pedido.objects.select_related('cliente').prefetch_related('detalles__producto', 'pagos')
+    permission_classes = [IsAuthenticated]
     serializer_class = PedidoSerializer
+
+    def get_queryset(self):
+        consulta = Pedido.objects.select_related('cliente').prefetch_related('detalles__producto', 'pagos')
+        return pedidos_visibles(self.request.user, consulta)

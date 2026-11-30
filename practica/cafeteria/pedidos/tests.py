@@ -1,6 +1,7 @@
 """Lab 14, Ejercicio 8: las reglas del pedido se prueban contra la API (python manage.py test)."""
 from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.db.models import ProtectedError
 from rest_framework.test import APITestCase
 
@@ -13,10 +14,13 @@ class PedidoTest(APITestCase):
         bebidas = Categoria.objects.create(nombre='Bebidas')
         self.cafe = Producto.objects.create(nombre='Café americano', precio=Decimal('6.50'), stock=10, categoria=bebidas)
         self.torta = Producto.objects.create(nombre='Torta de chocolate', precio=Decimal('9.00'), stock=2, categoria=bebidas)
-        self.cliente = Cliente.objects.create(nombre='Ana Torres', correo='ana@cafeteria.demo')
+        # Lab 15: ahora la API exige sesión; el cliente es quien inicia sesión
+        self.usuario = User.objects.create_user('ana', 'ana@cafeteria.demo', 'clave-de-prueba-123')
+        self.cliente = Cliente.objects.create(nombre='Ana Torres', correo='ana@cafeteria.demo', usuario=self.usuario)
+        self.client.force_authenticate(self.usuario)
 
     def pedir(self, *items):
-        return self.client.post('/api/crear-pedido/', {'cliente_id': self.cliente.id, 'items': [
+        return self.client.post('/api/crear-pedido/', {'items': [
             {'producto_id': p.id, 'cantidad': c} for p, c in items]}, format='json')
 
     def test_con_stock_crea_el_pedido_y_descuenta(self):
@@ -34,7 +38,7 @@ class PedidoTest(APITestCase):
         self.assertEqual(Pedido.objects.count(), 0)
 
     def test_el_precio_lo_pone_el_servidor(self):
-        r = self.client.post('/api/crear-pedido/', {'cliente_id': self.cliente.id, 'items': [
+        r = self.client.post('/api/crear-pedido/', {'items': [
             {'producto_id': self.cafe.id, 'cantidad': 1, 'precio': '0.01'}]}, format='json')
         self.assertEqual(r.json()['total'], '6.50')
 
@@ -47,6 +51,7 @@ class PedidoTest(APITestCase):
         self.assertEqual(self.client.post(f'/api/pedidos/{pedido_id}/pagar/').status_code, 409)   # no se paga dos veces
 
     def test_precio_cero_es_400(self):
+        self.client.force_authenticate(User.objects.create_superuser('jefe', 'jefe@cafeteria.demo', 'clave-de-prueba-123'))
         r = self.client.post('/api/productos/', {'nombre': 'Gratis', 'precio': '0', 'stock': 1,
                                                  'categoria': self.cafe.categoria_id}, format='json')
         self.assertEqual(r.status_code, 400)

@@ -22,12 +22,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Práctica local (Lab 14): la clave sale del entorno; el valor por defecto solo sirve en esta PC
-SECRET_KEY = os.environ.get('CAFETERIA_SECRET_KEY', 'solo-practica-local-cafeteria')
+# Lab 15: nada de secretos en el repositorio. DEBUG, SECRET_KEY y ALLOWED_HOSTS salen de variables de entorno.
+# Sin DJANGO_SECRET_KEY se genera una clave al azar para ese arranque (sirve para practicar; en producción es obligatoria).
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('Falta DJANGO_SECRET_KEY: con DEBUG=False la clave es obligatoria.')
+    from django.core.management.utils import get_random_secret_key
+    SECRET_KEY = get_random_secret_key()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 
 
 # Application definition
@@ -41,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Lab 14: DRF para la API, CORS para que React (Vite, 5174) pueda llamarla
     'rest_framework',
+    'rest_framework.authtoken',  # Lab 15: tabla authtoken_token (un token por usuario)
     'corsheaders',
     'catalogo',
     'pedidos',
@@ -131,3 +138,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Lab 14 (Semana 12): solo el frontend de Vite puede llamar a esta API desde el navegador
 CORS_ALLOWED_ORIGINS = ['http://localhost:5174', 'http://127.0.0.1:5174']
+
+# Lab 15 (Semana 15): autenticación con token y permiso por defecto. Todo exige sesión salvo lo que cada
+# vista abre a propósito (listar productos). Sin esta línea, una vista nueva quedaría pública por olvido.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+}
+
+# Lab 15: solo con DEBUG=False (producción) se fuerza HTTPS y se marcan las cookies como seguras
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600  # valor pequeño para el laboratorio; en producción se sube (31536000)

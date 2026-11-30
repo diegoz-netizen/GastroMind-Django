@@ -100,6 +100,17 @@ CORS_ALLOWED_ORIGINS = [o.strip() for o in env(
     'CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',') if o.strip()]
 
 
+# Lab 15 (Semana 15): configuración segura. Solo se activa con DEBUG=False y DJANGO_HTTPS=True, porque
+# SECURE_SSL_REDIRECT manda todo a HTTPS: si el servidor aún se sirve por HTTP (o el proxy no reenvía
+# X-Forwarded-Proto), la web dejaría de responder. Con HTTPS real, poner DJANGO_HTTPS=True en el .env.
+if not DEBUG and env('DJANGO_HTTPS', 'False').lower() == 'true':
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(env('DJANGO_HSTS_SECONDS', '3600'))  # pequeño al probar; sube cuando todo funcione
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')  # detrás de un proxy (nginx / balanceador)
+
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
