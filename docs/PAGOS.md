@@ -1,6 +1,6 @@
 # Módulo de pago de GastroMind (Lab 14, Ejercicio 13)
 
-> Diseño del módulo de pago electrónico. **La implementación real va en la Semana 16**; hoy el pago está simulado en la práctica de la cafetería (`practica/cafeteria`, `POST /api/pedidos/<id>/pagar/`).
+> Diseño del módulo de pago electrónico. **La implementación real va en la Semana 16**; hoy el pago no se cobra en línea.
 
 ## ¿Dónde se cobra en GastroMind?
 
@@ -41,7 +41,6 @@ Mozo cierra la mesa (app) → Spring calcula el total con los precios de la BD �
 | `ENTREGADO` | Para delivery o para llevar: el pedido salió del local |
 | `CANCELADO` | La pasarela rechazó el cobro y el cliente no pagó, o se anuló la cuenta |
 
-En la práctica de la cafetería estos estados están en `pedidos/models.py` (`Pedido.Estado`) y el pago en el modelo `Pago` (`APROBADO` o `RECHAZADO`).
 
 ## Qué se guarda y qué NUNCA se guarda
 

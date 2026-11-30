@@ -2461,13 +2461,7 @@ img.con-foto { object-fit: cover; padding: 0; }
 .cerrar-fondo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: default; }
 .modal-catalogo { position: relative; z-index: 1; }
 
-/* Lab 14: listado de la cafetería y de platillos, y detalle de un platillo */
-.catalogo-v2 .buscador-lab, .tarjeta .buscador-lab { padding: 9px 12px; border: 1px solid var(--borde, #e2e4df); border-radius: 10px; min-width: 240px; font: inherit; }
-.lista-cafeteria { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lista-cafeteria li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--borde, #e2e4df); border-radius: 12px; background: #fff; }
-.lista-cafeteria li.agotado { opacity: .6; }
-.lista-cafeteria li div { display: flex; flex-direction: column; }
-.lista-cafeteria li small { color: var(--tinta-3, #5b6660); font-size: 12.5px; }
+/* Lab 14: detalle de un platillo */
 .detalle-platillo { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; margin-top: 12px; }
 .detalle-platillo .foto-detalle { width: 220px; height: 220px; border-radius: 18px; object-fit: cover; display: grid; place-items: center; background: #e6f1ec; font-size: 64px; font-weight: 800; }
 .detalle-platillo h2 { margin: 6px 0 10px; }
@@ -2476,9 +2470,8 @@ img.con-foto { object-fit: cover; padding: 0; }
 @media (max-width: 700px) { .detalle-platillo { grid-template-columns: 1fr; } }
 .detalle-platillo .ficha-datos, .detalle-platillo .receta-lista { max-width: 460px; }
 .detalle-platillo h3 { margin: 16px 0 6px; }
-/* Ficha del platillo (Carta → #/platillos/:id) y página aparte de la cafetería (#/cafeteria) */
+/* Ficha del platillo (Carta → #/platillos/:id) */
 .dish-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
 .dish-link:hover { color: var(--brand, #1f5f4a); text-decoration: underline; }
 .btn-volver svg { transform: rotate(180deg); }
 .content-card.detalle-platillo { padding: 22px; margin-top: 0; }
-.pagina-cafeteria { max-width: 760px; margin: 40px auto; padding: 0 16px; }
