@@ -13,7 +13,6 @@ El login lo hace Spring y Django valida el mismo token.
 | Recetas y costos | Receta, costo de insumos y % sobre el precio | Django `/productos/` |
 | Tomar pedido | Catálogo, mesa y envío del pedido a cocina | Django `/productos/`, Spring `/mesas` y `/pedidos` |
 | Personal | Empleados, registro y acceso activo/inactivo | Spring `/empleados` |
-| Práctica Lab 12 | Lab 12 Parte 1: listar, buscar, crear, renombrar y eliminar categorías | Django `/categorias/?search=` |
 
 Cada rol ve lo que le toca: escribir en insumos lo hacen el administrador y el almacenero; carta, categorías y personal, solo el administrador.
 
@@ -27,9 +26,6 @@ src/
 │   ├── semana11/     Lab 11: PanelInsumos y sus componentes (Insumos, con estado en el padre)
 │   └── semana12/     Lab 12 (Ajax): api.js, hooks.js, errores.js y las pantallas conectadas a la API
 │                     (Categorias, Carta, Recetas, Personal, Pedidos, Login)
-├── practica/         Lab 11 Parte 1 (catálogo con carrito, sin conectar al panel)
-│                     y Lab 12 Parte 1: ListaPractica.jsx (GET, POST, PATCH, DELETE y ?search=)
-├── api.js            Lab 12 Parte 1: instancia de Axios (baseURL y timeout) que usa src/practica
 ├── datos.js          datos a mano de los Labs 09 a 11
 └── ui.jsx            componentes base del diseño (botones, campos, métricas, avisos...)
 ```
